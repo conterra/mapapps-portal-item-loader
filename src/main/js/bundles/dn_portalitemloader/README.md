@@ -63,6 +63,27 @@ Sample
 | visibleElements                        | VisibleElements |                                                                                 |            | Configuration to hide elements in ui                                                 |
 | useMapAppsSdiWizardAdderForPortalItems | Boolean         | ```true```  &#124; ```false```                                                  | ```false``` | Use map.apps SDI WizardAdder for Esri Portal Items                                   |
 
+### Services in CSW catalogs
+
+In records of a CSW catalog, the bundle recognizes these services by the links (`dc:URI`) of a record, in this order:
+
+| Service type     | Recognized by                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Esri             | protocol `ESRI:REST`                                                                                                                                                 |
+| WMS              | protocol `OGC:WMS` or `OGC Web Map Service`, or "WMS" in the link                                                                                                   |
+| WFS              | protocol `OGC:WFS` or `OGC Web Feature Service`, or "WFS" in the link                                                                                               |
+| OGC API Features | protocol, name or description of the link, e.g. `OGC API-Features` or `OGC API - Features (OAF)`, or a link to the collections of an API (`.../collections`, `.../collections/{collectionId}`) |
+
+Services of CSW records are added with the wizard of the bundle `sdi_loadservice`, which therefore has to be part of the app.
+For an OGC API Features service, the wizard is opened with the collections of the API (`.../collections`), so that all its collections are added as one group layer.
+
+OGC API Features services are usually registered as download services. A filter on view services (`srv:serviceType` = `view`) therefore hides most of them.
+To list the OGC API Features services of a catalog, a filter like this one can be used:
+
+```json
+"filter": "<ogc:PropertyIsEqualTo><ogc:PropertyName>OnlineResourceType</ogc:PropertyName><ogc:Literal>OGC API-Features</ogc:Literal></ogc:PropertyIsEqualTo>"
+```
+
 ### Configurable Components of dn_portalitemloader:
 
 #### Config
