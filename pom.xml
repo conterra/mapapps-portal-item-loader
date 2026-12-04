@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 
-    Copyright (C) 2025 con terra GmbH (info@conterra.de)
+    Copyright (C) 2024-2026 con terra GmbH (info@conterra.de)
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -24,13 +24,15 @@
     <artifactId>mapapps-portal-item-loader</artifactId>
     <version>3.1.1-SNAPSHOT</version>
     <packaging>jar</packaging>
+    <!-- first year of the copyright range in the license headers, the last year is the year of the build -->
+    <inceptionYear>2024</inceptionYear>
     <dependencyManagement>
         <dependencies>
             <!-- dependency versions available -->
             <dependency>
                 <groupId>de.conterra.mapapps</groupId>
                 <artifactId>ct-mapapps-js-bom</artifactId>
-                <version>${mapapps.version}</version>
+                <version>${apprt.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -41,7 +43,7 @@
         <dependency>
             <groupId>de.conterra.mapapps</groupId>
             <artifactId>ct-mapapps-js-bom-dev-test</artifactId>
-            <version>${mapapps.version}</version>
+            <version>${apprt.version}</version>
             <type>pom</type>
             <scope>test</scope>
         </dependency>
@@ -122,11 +124,11 @@
                 <plugin>
                     <groupId>com.github.eirslett</groupId>
                     <artifactId>frontend-maven-plugin</artifactId>
-                    <version>1.15.4</version>
+                    <version>2.0.1</version>
                     <configuration>
                         <nodeVersion>v22.17.1</nodeVersion>
                         <!-- Keep this in sync with the package manager version in package.json -->
-                        <pnpmVersion>10.18.3</pnpmVersion>
+                        <pnpmVersion>11.28.9</pnpmVersion>
                     </configuration>
                 </plugin>
                 <plugin>
@@ -317,6 +319,40 @@
                 </executions>
             </plugin>
             <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <!-- year of the build, used as last year of the copyright range -->
+                        <id>copyright current year</id>
+                        <goals>
+                            <goal>timestamp-property</goal>
+                        </goals>
+                        <phase>validate</phase>
+                        <configuration>
+                            <name>copyright.currentYear</name>
+                            <pattern>yyyy</pattern>
+                            <locale>en</locale>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- "inceptionYear-currentYear", or a single year if both are equal -->
+                        <id>copyright years</id>
+                        <goals>
+                            <goal>regex-property</goal>
+                        </goals>
+                        <phase>validate</phase>
+                        <configuration>
+                            <name>copyright.years</name>
+                            <value>${project.inceptionYear}-${copyright.currentYear}</value>
+                            <regex>^(\d{4})-\1$</regex>
+                            <replacement>$1</replacement>
+                            <failIfNoMatch>false</failIfNoMatch>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>
                 <configuration>
@@ -324,7 +360,7 @@
                     <properties>
                         <owner>con terra GmbH</owner>
                         <email>info@conterra.de</email>
-                        <project.inceptionYear>2025</project.inceptionYear>
+                        <years>${copyright.years}</years>
                     </properties>
                     <includes>
                         <include>src/main/js/**/*.js</include>
@@ -497,12 +533,12 @@
         <js.build.outputPath>${root.build.outputPath}/js</js.build.outputPath>
 
 
-        <mapapps.version>4.20.0</mapapps.version>
+        <mapapps.version>4.20.4</mapapps.version>
         <!-- JS lib versions -->
         <apprt.version>${mapapps.version}</apprt.version>
 
         <!-- java lib versions -->
-        <ct.jsregistry.version>2.1.9</ct.jsregistry.version>
+        <ct.jsregistry.version>2.2.1</ct.jsregistry.version>
 
         <!-- the default app, replaced in the *.html files to switch app names-->
         <default.app.name>sample</default.app.name>
@@ -542,7 +578,7 @@
                 <dependency>
                     <groupId>de.conterra.mapapps</groupId>
                     <artifactId>ct-mapapps-js-bom-dev</artifactId>
-                    <version>${mapapps.version}</version>
+                    <version>${apprt.version}</version>
                     <type>pom</type>
                     <scope>test</scope>
                 </dependency>
@@ -633,6 +669,52 @@
             <properties>
                 <gulp.task>test</gulp.task>
             </properties>
+        </profile>
+        <profile>
+            <id>generate-sbom</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.github.eirslett</groupId>
+                        <artifactId>frontend-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <?m2e ignore?>
+                                <id>pnpm sbom</id>
+                                <phase>generate-resources</phase>
+                                <goals>
+                                    <goal>pnpm</goal>
+                                </goals>
+                                <configuration>
+                                    <arguments>sbom --prod --exclude-peers --sbom-format cyclonedx --sbom-authors "con terra GmbH" --sbom-supplier "con terra GmbH" --out ${project.build.directory}/${project.artifactId}-sbom.cdx.json</arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach sbom</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>attach-artifact</goal>
+                                </goals>
+                                <configuration>
+                                    <artifacts>
+                                        <artifact>
+                                            <file>${project.build.directory}/${project.artifactId}-sbom.cdx.json</file>
+                                            <type>json</type>
+                                            <classifier>sbom</classifier>
+                                        </artifact>
+                                    </artifacts>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
         <profile>
             <id>compress</id>
@@ -738,7 +820,7 @@
                 <dependency>
                     <groupId>de.conterra.mapapps</groupId>
                     <artifactId>ct-mapapps-js-bom-prod</artifactId>
-                    <version>${mapapps.version}</version>
+                    <version>${apprt.version}</version>
                     <type>pom</type>
                     <scope>test</scope>
                 </dependency>
@@ -839,6 +921,25 @@
                                         <replacement>
                                             <token>^${replace.source.version}</token>
                                             <value>^${replace.target.version}</value>
+                                        </replacement>
+                                    </replacements>
+                                </configuration>
+                            </execution>
+                            <!-- keep the package.json version (used as SBOM component version) in sync -->
+                            <execution>
+                                <id>Set package.json version from ${replace.source.version} to ${replace.target.version}</id>
+                                <phase>validate</phase>
+                                <goals>
+                                    <goal>replace</goal>
+                                </goals>
+                                <configuration>
+                                    <file>${basedir}/package.json</file>
+                                    <regex>false</regex>
+                                    <replacements>
+                                        <replacement>
+                                            <!-- only the top-level "version" field, never dependency versions -->
+                                            <token>"version": "${replace.source.version}"</token>
+                                            <value>"version": "${replace.target.version}"</value>
                                         </replacement>
                                     </replacements>
                                 </configuration>
