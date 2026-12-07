@@ -220,6 +220,10 @@
                         "title": "WMS"
                     },
                     {
+                        "id": "OGC API-Features",
+                        "title": "OGC API Features"
+                    },
+                    {
                         "id": "ESRI:REST",
                         "title": "Esri"
                     }
