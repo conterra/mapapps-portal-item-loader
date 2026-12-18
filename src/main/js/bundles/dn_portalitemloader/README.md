@@ -112,6 +112,7 @@ To make the functions of this bundle available to the user, the following tool c
 | filter          | String          |                                                                  |         | The predefined filter of the portal: a portal search query (type `portal`) or an OGC filter in XML (type `csw`). |
 | authMode        | PortalAuthMode  | `auto` &#124; `anonymous` &#124; `immediate` &#124; `no-prompt`  |         | The authentication mode of the portal. Only for type `portal`.                                                   |
 | itemPageUrl     | String          |                                                                  |         | The URL of the item page. `{id}` is replaced by the id of the record. Only for type `csw`.                       |
+| preferOgcApiFeatures | Boolean    | `true` &#124; `false`                                            | `false` | Offer the OGC API Features link of a record even if the record also links an ArcGIS service, WMS or WFS. Only for type `csw`. |
 | visibleElements | VisibleElements |                                                                  |         | The elements shown in the UI for this portal. Replaces the global `visibleElements` completely, so all elements have to be listed. |
 
 ### visibleElements
@@ -164,6 +165,10 @@ To list the OGC API Features services of a catalog, a filter like this one can b
     </ogc:PropertyIsEqualTo>
 "
 ```
+
+The supported filter properties depend on the catalog software. MetaVer, for example, does not know `OnlineResourceType`; there, `ServiceTypeVersion` like `*API*` lists the OGC API Features services.
+
+Some providers add the OGC API Features link to dataset records that also link a WMS or WFS. By default, the WMS or WFS is offered for these records. Set `preferOgcApiFeatures` to `true` to offer the OGC API Features service instead.
 
 ## Table of contents action
 

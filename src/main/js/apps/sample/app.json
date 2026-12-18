@@ -100,8 +100,27 @@
                         "type": "csw",
                         "filter": "<ogc:PropertyIsEqualTo><ogc:PropertyName>OnlineResourceType</ogc:PropertyName><ogc:Literal>OGC API-Features</ogc:Literal></ogc:PropertyIsEqualTo>",
                         "itemPageUrl": "https://gdk.gdi-de.org/gdi-de/srv/ger/catalog.search#/metadata/{id}",
+                        "preferOgcApiFeatures": true,
                         "visibleElements": {
                             "sortBy": true,
+                            "typeFilter": false,
+                            "itemThumbnail": false,
+                            "serviceType": true,
+                            "owner": true,
+                            "views": true,
+                            "modified": true,
+                            "advancedLayerAdding": true
+                        }
+                    },
+                    {
+                        "id": "metaver",
+                        "title": "MetaVer",
+                        "url": "https://metaver.de/csw",
+                        "type": "csw",
+                        "filter": "<ogc:PropertyIsLike wildCard=\"*\" singleChar=\"?\" escapeChar=\"\\\"><ogc:PropertyName>ServiceTypeVersion</ogc:PropertyName><ogc:Literal>*API*</ogc:Literal></ogc:PropertyIsLike>",
+                        "itemPageUrl": "https://metaver.de/trefferanzeige?docuuid={id}",
+                        "visibleElements": {
+                            "sortBy": false,
                             "typeFilter": false,
                             "itemThumbnail": false,
                             "serviceType": true,
@@ -111,12 +130,13 @@
                         }
                     },
                     {
-                        "id": "metaver",
-                        "title": "MetaVer",
+                        "id": "metaver_hamburg",
+                        "title": "MetaVer Hamburg (OGC API Features)",
                         "url": "https://metaver.de/csw",
                         "type": "csw",
-                        "filter": "<ogc:PropertyIsEqualTo><ogc:PropertyName>srv:serviceType</ogc:PropertyName><ogc:Literal>view</ogc:Literal></ogc:PropertyIsEqualTo>",
+                        "filter": "<ogc:And><ogc:PropertyIsEqualTo><ogc:PropertyName>partner</ogc:PropertyName><ogc:Literal>hh</ogc:Literal></ogc:PropertyIsEqualTo><ogc:PropertyIsEqualTo><ogc:PropertyName>Subject</ogc:PropertyName><ogc:Literal>opendata</ogc:Literal></ogc:PropertyIsEqualTo><ogc:PropertyIsEqualTo><ogc:PropertyName>Type</ogc:PropertyName><ogc:Literal>dataset</ogc:Literal></ogc:PropertyIsEqualTo></ogc:And>",
                         "itemPageUrl": "https://metaver.de/trefferanzeige?docuuid={id}",
+                        "preferOgcApiFeatures": true,
                         "visibleElements": {
                             "sortBy": false,
                             "typeFilter": false,
@@ -196,7 +216,7 @@
                     "owner": true,
                     "views": true,
                     "modified": true,
-                    "advancedLayerAdding": false
+                    "advancedLayerAdding": true
                 },
                 "showNonAddablePortalItems": true
             }

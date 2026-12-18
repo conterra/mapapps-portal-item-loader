@@ -24,6 +24,7 @@ import { apprtFetch } from "apprt-fetch";
 import * as intl from "@arcgis/core/intl";
 import { Pagination, SortByField, SpaceFilter, PortalItem, VisibleElements } from "./api";
 import async from "apprt-core/async";
+import { findOgcApiFeaturesService } from "./OgcApiFeaturesLinks";
 
 const OGC_API_FEATURES_TYPE = "OGC API Features";
 
@@ -304,6 +305,10 @@ export default class PortalItemLoaderWidgetController {
     }
 
     async addItemLayerToMap(item: PortalItem, advancedLayerAdding?: boolean): Promise<void> {
+        if (item.collectionUrl && !advancedLayerAdding && this._addLayerService) {
+            await this.addOgcApiCollectionToMap(item);
+            return;
+        }
         const model = this._portalItemLoaderModel!;
         const map = this._mapWidgetModel!.map;
         let root;
@@ -352,6 +357,20 @@ export default class PortalItemLoaderWidgetController {
         } else {
             console.error("PortalItemLoader: ServiceToWizardAdder not available. Layer could not be added to map. Please add sdi_loadservice to app.");
             this._logService.warn(this.i18n.errors.noMapappsSDI);
+        }
+    }
+
+    /**
+     * Adds a single OGC API Features collection to the map, instead of opening the
+     * sdi_loadservice wizard with every collection of the service.
+     */
+    private async addOgcApiCollectionToMap(item: PortalItem): Promise<void> {
+        try {
+            await this._addLayerService.addLayerToMap({ type: "OGC_FEATURE", url: item.collectionUrl });
+            this._logService.info(`${item.title} ${this.i18n.addedToMap}`);
+        } catch (error) {
+            console.error(error);
+            this._logService.warn(`${item.title}: ${(error as Error)?.message ?? error}`);
         }
     }
 
@@ -496,18 +515,26 @@ export default class PortalItemLoaderWidgetController {
                 }
                 // handle url and type
                 let type;
+                let url;
+                let collectionUrl;
                 const esriUrl = this.getCswItemAttribute(cswItem, "dc:URI", "protocol", "ESRI:REST");
                 const wmsUrl = this.getCswItemAttribute(cswItem, "dc:URI", "protocol", "OGC:WMS") || this.getCswItemAttribute(cswItem, "dc:URI", "protocol", "OGC Web Map Service") || this.getCswItemAttribute(cswItem, "dc:URI", undefined, "WMS");
                 const wfsUrl = this.getCswItemAttribute(cswItem, "dc:URI", "protocol", "OGC:WFS") || this.getCswItemAttribute(cswItem, "dc:URI", "protocol", "OGC Web Feature Service") || this.getCswItemAttribute(cswItem, "dc:URI", undefined, "WFS");
-                const ogcApiFeaturesUrl = this.getOgcApiFeaturesUrl(cswItem);
-                if (esriUrl) {
+                const ogcApiFeatures = findOgcApiFeaturesService(Array.from(cswItem.getElementsByTagName("dc:URI")));
+                // order: ArcGIS, WMS, WFS, OGC API Features; OGC API Features first if the catalog prefers it
+                if (ogcApiFeatures && (selectedPortal.preferOgcApiFeatures || !(esriUrl || wmsUrl || wfsUrl))) {
+                    type = OGC_API_FEATURES_TYPE;
+                    url = ogcApiFeatures.serviceUrl;
+                    collectionUrl = ogcApiFeatures.collectionUrl;
+                } else if (esriUrl) {
                     type = "ESRI";
+                    url = this.htmlDecode(esriUrl);
                 } else if (wmsUrl) {
                     type = "WMS";
+                    url = this.htmlDecode(wmsUrl);
                 } else if (wfsUrl) {
                     type = "WFS";
-                } else if (ogcApiFeaturesUrl) {
-                    type = OGC_API_FEATURES_TYPE;
+                    url = this.htmlDecode(wfsUrl);
                 }
                 if (!type) {
                     if (model.hideCswContentWithoutService) {
@@ -515,13 +542,6 @@ export default class PortalItemLoaderWidgetController {
                     } else {
                         type = this.i18n.noService;
                     }
-                }
-                let url = esriUrl || wmsUrl || wfsUrl || ogcApiFeaturesUrl;
-                if (url) {
-                    url = this.htmlDecode(url);
-                }
-                if (url && type === OGC_API_FEATURES_TYPE) {
-                    url = this.toOgcApiCollectionsUrl(url);
                 }
                 // handle item page url
                 let itemPageUrl = this.getCswItemAttribute(cswItem, "dc:URI", "protocol", "DOI");
@@ -537,6 +557,7 @@ export default class PortalItemLoaderWidgetController {
                     modified: modifiedDate,
                     type: type,
                     url: url,
+                    collectionUrl: collectionUrl,
                     itemPageUrl: itemPageUrl,
                     source: "csw"
                 });
@@ -571,74 +592,6 @@ export default class PortalItemLoaderWidgetController {
             const element = protocolElements.find((e) => e.getAttribute(contentName)?.includes(value));
             return element?.innerHTML;
         } else {
-            return undefined;
-        }
-    }
-
-    /**
-     * Returns the OGC API Features link of a CSW record.
-     * A link labelled as OGC API Features is preferred over a link that only points to ".../collections".
-     */
-    private getOgcApiFeaturesUrl(cswItem: Element): string | undefined {
-        const links = Array.from(cswItem.getElementsByTagName("dc:URI"));
-        const linkLabelledAsOgcApiFeatures = links.find((link) => this.isLabelledAsOgcApiFeatures(link));
-        const linkToOgcApiCollections = links.find((link) => this.pointsToOgcApiCollections(link.textContent ?? ""));
-        const link = linkLabelledAsOgcApiFeatures ?? linkToOgcApiCollections;
-        return link?.innerHTML.trim() || undefined;
-    }
-
-    /**
-     * Checks protocol, name and description of a link for spellings like
-     * "OGC API-Features", "OGC API - Features", "OGC:API-Features", "OAF" or "OAPIF".
-     */
-    private isLabelledAsOgcApiFeatures(link: Element): boolean {
-        const labels = ["protocol", "name", "description"].map((attribute) => link.getAttribute(attribute) ?? "");
-        return labels.some((label) => {
-            const lowerCaseLabel = label.toLowerCase();
-            const lettersOnly = lowerCaseLabel.replace(/[^a-z]/g, "");
-            const words = lowerCaseLabel.split(/[^a-z]+/);
-            return lettersOnly.includes("ogcapifeatures") || words.includes("oaf") || words.includes("oapif");
-        });
-    }
-
-    private pointsToOgcApiCollections(url: string): boolean {
-        const parsedUrl = this.parseUrl(url);
-        if (!parsedUrl) {
-            return false;
-        }
-        return this.getPathSegments(parsedUrl).some((segment) => this.isCollectionsSegment(segment));
-    }
-
-    /**
-     * Turns a landing page, collections or single collection URL into ".../collections",
-     * so that sdi_loadservice recognizes the service type and adds all collections of the service.
-     */
-    private toOgcApiCollectionsUrl(url: string): string {
-        const parsedUrl = this.parseUrl(url);
-        if (!parsedUrl) {
-            return url;
-        }
-        const pathSegments = this.getPathSegments(parsedUrl);
-        const collectionsIndex = pathSegments.findIndex((segment) => this.isCollectionsSegment(segment));
-        const landingPageSegments = collectionsIndex > -1 ? pathSegments.slice(0, collectionsIndex) : pathSegments;
-        parsedUrl.pathname = [...landingPageSegments, "collections"].join("/");
-        parsedUrl.searchParams.delete("f");
-        parsedUrl.hash = "";
-        return parsedUrl.toString();
-    }
-
-    private getPathSegments(url: URL): string[] {
-        return url.pathname.split("/").filter((segment) => segment !== "");
-    }
-
-    private isCollectionsSegment(segment: string): boolean {
-        return segment.toLowerCase() === "collections";
-    }
-
-    private parseUrl(url: string): URL | undefined {
-        try {
-            return new URL(url.trim());
-        } catch {
             return undefined;
         }
     }
