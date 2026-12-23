@@ -45,7 +45,68 @@ describe(sourceId, function () {
         assert.deepEqual(model.typeFilters, model.typeFiltersCSW);
         assert.deepEqual(model.spaceFilters, model.typeFiltersCSW);
     });
+
+    describe("OGC API Features in CSW records", function () {
+        it("should recognize a link with protocol 'OGC API-Features' and offer the collections of the API", function () {
+            const items = addCswRecords(`<dc:URI protocol="OGC API-Features" description="landing page">https://ogc-api.geobasis-bb.de/datasets/apotheken</dc:URI>`);
+            assert.equal(items[0].type, "OGC API Features");
+            assert.equal(items[0].url, "https://ogc-api.geobasis-bb.de/datasets/apotheken/collections");
+        });
+
+        it("should recognize a link named 'OGC API - Features (OAF) Landing Page' without protocol", function () {
+            const items = addCswRecords(`<dc:URI name="OGC API - Features (OAF) Landing Page">https://api.hamburg.de/datasets/v1/reviere/?f=json</dc:URI>`);
+            assert.equal(items[0].type, "OGC API Features");
+            assert.equal(items[0].url, "https://api.hamburg.de/datasets/v1/reviere/collections");
+        });
+
+        it("should recognize links to single collections without protocol and offer the whole API", function () {
+            const items = addCswRecords(
+                `<dc:URI name="Aufnahmepunkte">https://gdi-api.krzn.de/kwes_vermessungspunkte/collections/anschlusspunkte</dc:URI>` +
+                `<dc:URI name="Grenzpunkte">https://gdi-api.krzn.de/kwes_vermessungspunkte/collections/grenzpunkte/items?f=json</dc:URI>`);
+            assert.equal(items[0].type, "OGC API Features");
+            assert.equal(items[0].url, "https://gdi-api.krzn.de/kwes_vermessungspunkte/collections");
+        });
+
+        it("should recognize a link to the collections of an API without protocol", function () {
+            const items = addCswRecords(
+                `<dc:URI name="WFS Abgrabungen">https://geoservices.krzn.de/security-proxy/services/wfs_verb_abgrabung</dc:URI>` +
+                `<dc:URI name="Landingpage Abgrabungen">https://gdi-api.krzn.de/kvie_abgrabung</dc:URI>` +
+                `<dc:URI name="Collections Abgrabungen">https://gdi-api.krzn.de/kvie_abgrabung/collections</dc:URI>`);
+            assert.equal(items[0].type, "OGC API Features");
+            assert.equal(items[0].url, "https://gdi-api.krzn.de/kvie_abgrabung/collections");
+        });
+
+        it("should prefer a WMS link over an OGC API Features link", function () {
+            const items = addCswRecords(
+                `<dc:URI protocol="OGC API-Features">https://ogc-api.example.com/datasets/test</dc:URI>` +
+                `<dc:URI protocol="OGC:WMS">https://example.com/wms</dc:URI>`);
+            assert.equal(items[0].type, "WMS");
+            assert.equal(items[0].url, "https://example.com/wms");
+        });
+
+        it("should not take an ordinary link for an OGC API Features link", function () {
+            const items = addCswRecords(`<dc:URI name="Info">https://example.com/datasets/info.html</dc:URI>`);
+            assert.equal(items[0].type, "Kein Dienst");
+            assert.isUndefined(items[0].url);
+        });
+    });
 });
+
+function addCswRecords(uris: string): any[] {
+    const controller: any = createPortalItemLoaderController();
+    const model = createPortalItemLoaderModel();
+    model.portalFilter = "metaver";
+    model.hideCswContentWithoutService = false;
+    controller.setModel(model);
+    controller.i18n = { noService: "Kein Dienst" };
+    const xml = `<csw:GetRecordsResponse xmlns:csw="http://www.opengis.net/cat/csw/2.0.2"
+            xmlns:dc="http://purl.org/dc/elements/1.1/"><csw:SearchResults>
+        <csw:Record><dc:identifier>1</dc:identifier><dc:title>Test</dc:title>${uris}</csw:Record>
+        </csw:SearchResults></csw:GetRecordsResponse>`;
+    const records = new DOMParser().parseFromString(xml, "text/xml").getElementsByTagName("csw:Record");
+    controller.addCSWItemsToModel({ total: records.length, results: Array.from(records) });
+    return model.portalItems;
+}
 
 function createPortalItemLoaderController() {
     return new PortalItemLoaderController();

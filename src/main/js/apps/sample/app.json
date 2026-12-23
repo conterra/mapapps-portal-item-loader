@@ -94,6 +94,23 @@
                         }
                     },
                     {
+                        "id": "gdi_de_ogc_api_features",
+                        "title": "GDI-DE (OGC API Features)",
+                        "url": "https://gdk.gdi-de.org/gdi-de/srv/ger/csw",
+                        "type": "csw",
+                        "filter": "<ogc:PropertyIsEqualTo><ogc:PropertyName>OnlineResourceType</ogc:PropertyName><ogc:Literal>OGC API-Features</ogc:Literal></ogc:PropertyIsEqualTo>",
+                        "itemPageUrl": "https://gdk.gdi-de.org/gdi-de/srv/ger/catalog.search#/metadata/{id}",
+                        "visibleElements": {
+                            "sortBy": true,
+                            "typeFilter": false,
+                            "itemThumbnail": false,
+                            "serviceType": true,
+                            "owner": true,
+                            "views": true,
+                            "modified": true
+                        }
+                    },
+                    {
                         "id": "metaver",
                         "title": "MetaVer",
                         "url": "https://metaver.de/csw",

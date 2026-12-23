@@ -9,7 +9,8 @@ This bundle allows to add portal content
 
 # Portal Item Loader
 
-The Portal Item Loader allows you to add portal content to your app.
+The Portal Item Loader allows you to search ArcGIS portals and CSW catalogs for services and add them to your app.
+Services from CSW catalogs are added with the wizard of the map.apps SDI bundle `sdi_loadservice`, which has to be part of the app.
 
 ![Screenshot App](https://github.com/conterra/mapapps-portal-item-loader/blob/main/screenshot.png)
 
