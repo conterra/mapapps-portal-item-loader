@@ -200,12 +200,12 @@
                 ],
                 "layout": "grid",
                 "rowsPerPageItems": [
-                    25,
-                    50,
-                    100
+                    24,
+                    48,
+                    96
                 ],
                 "pagination": {
-                    "rowsPerPage": 25
+                    "rowsPerPage": 24
                 },
                 "useMapAppsSdiWizardAdderForPortalItems": false,
                 "visibleElements": {

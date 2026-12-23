@@ -62,12 +62,12 @@ export default defineProperties<PortalItemLoaderModel, PortalItemLoaderModelProp
     totalItems: 0,
     layout: "grid",
     rowsPerPageItems: [
-        25,
-        50,
-        100
+        24,
+        48,
+        96
     ],
     pagination: {
-        rowsPerPage: 25
+        rowsPerPage: 24
     },
     searchText: "",
     portalFilter: "",
