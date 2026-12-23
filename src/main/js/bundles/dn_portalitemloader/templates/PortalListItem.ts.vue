@@ -82,6 +82,23 @@
                 class="ct-portal-item-loader-widget__portal-list-item-card-type"
             >
                 {{ item.type }}
+                <v-tooltip
+                    v-if="texts.itemTypeLabel"
+                    top
+                >
+                    <template #activator="{ on }">
+                        <span
+                            class="ct-portal-item-loader-widget__portal-list-item-card-item-type"
+                            v-on="on"
+                        >
+                            <v-icon small>
+                                {{ texts.itemTypeIcon }}
+                            </v-icon>
+                            {{ texts.itemTypeLabel }}
+                        </span>
+                    </template>
+                    <span>{{ texts.itemTypeTooltip }}</span>
+                </v-tooltip>
             </div>
         </div>
         <div
@@ -103,7 +120,7 @@
                         </v-icon>
                     </v-btn>
                 </template>
-                <span>{{ i18n.addToMap }}</span>
+                <span>{{ texts.addToMapTooltip }}</span>
             </v-tooltip>
             <v-tooltip
                 v-if="visibleElements.advancedLayerAdding"
@@ -124,7 +141,7 @@
                         </v-icon>
                     </v-btn>
                 </template>
-                <span>{{ i18n.addToMapAdvanced }}</span>
+                <span>{{ texts.addToMapAdvancedTooltip }}</span>
             </v-tooltip>
             <v-tooltip top>
                 <template #activator="{ on }">
@@ -152,11 +169,13 @@
     import moment from 'moment';
     import * as intl from "@arcgis/core/intl";
     import { PortalItem, VisibleElements } from "../api";
+    import { getPortalItemTexts, PortalItemTexts } from "../PortalItemType";
+    import { type Messages } from "../nls/bundle";
 
     export default {
         props: {
             i18n: {
-                type: Object,
+                type: Object as () => Messages["ui"],
                 default: (): any => {
                     return {};
                 }
@@ -199,6 +218,9 @@
             }
         },
         computed: {
+            texts(): PortalItemTexts {
+                return getPortalItemTexts(this.item, this.i18n);
+            },
             modified(): string | undefined {
                 const modified = moment(this.item.modified);
                 if(modified.isValid()) {

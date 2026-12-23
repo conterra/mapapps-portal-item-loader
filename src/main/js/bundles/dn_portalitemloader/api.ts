@@ -37,6 +37,7 @@ export interface PortalItem {
     modified?: Date | undefined,
     type?: string | undefined,
     url?: string | undefined,
+    collectionUrl?: string | undefined,
     itemPageUrl?: string | undefined,
     portalUrl?: string | undefined,
     source: PortalType
@@ -47,11 +48,10 @@ export interface Portal {
     title: string,
     url: string,
     type: PortalType,
-    // only for type portal
     authMode: PortalAuthMode,
     filter: string,
-    // only for type csw
-    itemPageUrl: string
+    itemPageUrl: string,
+    preferOgcApiFeatures?: boolean,
     visibleElements: VisibleElements,
 }
 
