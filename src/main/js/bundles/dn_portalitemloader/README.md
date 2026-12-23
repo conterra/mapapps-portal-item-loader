@@ -155,6 +155,8 @@ In records of a CSW catalog, the bundle recognizes these services by the links (
 For an OGC API Features service, the wizard is opened with the collections of the API (`.../collections`), so that all its collections are added as one group layer.
 If all OGC API Features links of a record point to the same collection (`.../collections/{collectionId}`), only this collection is added, directly and without the wizard. The `advancedLayerAdding` button still opens the wizard with all collections of the service.
 
+Below the service type, CSW records show what is added: "Dataset" for a single collection, "Service" for a whole service. The tooltips of the add buttons say the same.
+
 OGC API Features services are usually registered as download services. A filter on view services (`srv:serviceType` = `view`) therefore hides most of them.
 To list the OGC API Features services of a catalog, a filter like this one can be used:
 

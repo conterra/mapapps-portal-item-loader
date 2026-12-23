@@ -25,6 +25,17 @@ const i18n = {
         ui: {
             addToMap: "Add to map",
             addToMapAdvanced: "Advanced add to map",
+            addDatasetToMap: "Add dataset to map",
+            addServiceToMap: "Add service to map",
+            addServiceOfDatasetAdvanced: "Open the whole service in the wizard",
+            itemTypes: {
+                dataset: "Dataset",
+                service: "Service"
+            },
+            itemTypeTooltips: {
+                dataset: "Adds only this dataset",
+                service: "Adds the whole service"
+            },
             myServicesTitle: "My Services",
             searchForItems: "Search for items",
             searchForItemsPlaceholder: "Search for...",

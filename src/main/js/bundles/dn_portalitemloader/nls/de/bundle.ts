@@ -26,6 +26,17 @@ const i18n = {
     ui: {
         addToMap: "Zur Karte hinzufügen",
         addToMapAdvanced: "Erweitertes zur Karte hinzufügen",
+        addDatasetToMap: "Datensatz zur Karte hinzufügen",
+        addServiceToMap: "Dienst zur Karte hinzufügen",
+        addServiceOfDatasetAdvanced: "Gesamten Dienst im Assistenten öffnen",
+        itemTypes: {
+            dataset: "Datensatz",
+            service: "Dienst"
+        },
+        itemTypeTooltips: {
+            dataset: "Fügt nur diesen Datensatz hinzu",
+            service: "Fügt den gesamten Dienst hinzu"
+        },
         myServicesTitle: "Eigene Dienste",
         searchForItems: "Nach Inhalten suchen",
         searchForItemsPlaceholder: "Suche nach...",
