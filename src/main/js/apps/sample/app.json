@@ -148,23 +148,6 @@
                         }
                     },
                     {
-                        "id": "shmis",
-                        "title": "SH-MIS",
-                        "url": "https://sh-mis.gdi-sh.de/smartfinder-csw/api",
-                        "type": "csw",
-                        "filter": "<ogc:PropertyIsEqualTo><ogc:PropertyName>srv:serviceType</ogc:PropertyName><ogc:Literal>view</ogc:Literal></ogc:PropertyIsEqualTo>",
-                        "itemPageUrl": "https://sh-mis.gdi-sh.de/smartfinder-sdi/?lang=en#/datasets/iso/{id}",
-                        "visibleElements": {
-                            "sortBy": true,
-                            "typeFilter": false,
-                            "itemThumbnail": false,
-                            "serviceType": true,
-                            "owner": true,
-                            "views": true,
-                            "modified": true
-                        }
-                    },
-                    {
                         "id": "geoportal_nrw",
                         "title": "Geoportal NRW",
                         "url": "https://apps.geoportal.nrw.de/csw/service",
@@ -200,12 +183,12 @@
                 ],
                 "layout": "grid",
                 "rowsPerPageItems": [
-                    25,
-                    50,
-                    100
+                    24,
+                    48,
+                    96
                 ],
                 "pagination": {
-                    "rowsPerPage": 25
+                    "rowsPerPage": 24
                 },
                 "useMapAppsSdiWizardAdderForPortalItems": false,
                 "visibleElements": {

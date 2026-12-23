@@ -61,12 +61,12 @@ To make the functions of this bundle available to the user, the following tool c
         ],
         "layout": "grid",
         "rowsPerPageItems": [
-            25,
-            50,
-            100
+            24,
+            48,
+            96
         ],
         "pagination": {
-            "rowsPerPage": 25
+            "rowsPerPage": 24
         },
         "visibleElements": {
             "sortBy": true,
@@ -87,8 +87,8 @@ To make the functions of this bundle available to the user, the following tool c
 | -------------------------------------- | --------------- | ----------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | portals                                | Array           |                               |                    | The portals and CSW catalogs available for selection, see [portals](#portals).                                   |
 | layout                                 | String          | `grid` &#124; `list`          | `grid`             | The default layout of the results.                                                                                |
-| rowsPerPageItems                       | Array           |                               | `[25, 50, 100]`    | The possible numbers of results per page.                                                                         |
-| pagination                             | Object          |                               | `{"rowsPerPage": 25}` | The default number of results per page.                                                                       |
+| rowsPerPageItems                       | Array           |                               | `[24, 48, 96]`     | The possible numbers of results per page.                                                                         |
+| pagination                             | Object          |                               | `{"rowsPerPage": 24}` | The default number of results per page.                                                                       |
 | visibleElements                        | VisibleElements |                               |                    | The elements shown in the UI, see [visibleElements](#visibleelements).                                           |
 | useMapAppsSdiWizardAdderForPortalItems | Boolean         | `true` &#124; `false`         | `false`            | Add ArcGIS portal items with the `sdi_loadservice` wizard instead of directly. CSW records are added with the wizard, except single OGC API Features collections. |
 | hideCswContentWithoutService           | Boolean         | `true` &#124; `false`         | `false`            | Hide CSW records without a recognized service instead of showing them as "No Service".                           |
