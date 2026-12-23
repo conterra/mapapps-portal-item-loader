@@ -360,10 +360,6 @@ export default class PortalItemLoaderWidgetController {
         }
     }
 
-    /**
-     * Adds a single OGC API Features collection to the map, instead of opening the
-     * sdi_loadservice wizard with every collection of the service.
-     */
     private async addOgcApiCollectionToMap(item: PortalItem): Promise<void> {
         try {
             await this._addLayerService.addLayerToMap({ type: "OGC_FEATURE", url: item.collectionUrl });
@@ -521,7 +517,6 @@ export default class PortalItemLoaderWidgetController {
                 const wmsUrl = this.getCswItemAttribute(cswItem, "dc:URI", "protocol", "OGC:WMS") || this.getCswItemAttribute(cswItem, "dc:URI", "protocol", "OGC Web Map Service") || this.getCswItemAttribute(cswItem, "dc:URI", undefined, "WMS");
                 const wfsUrl = this.getCswItemAttribute(cswItem, "dc:URI", "protocol", "OGC:WFS") || this.getCswItemAttribute(cswItem, "dc:URI", "protocol", "OGC Web Feature Service") || this.getCswItemAttribute(cswItem, "dc:URI", undefined, "WFS");
                 const ogcApiFeatures = findOgcApiFeaturesService(Array.from(cswItem.getElementsByTagName("dc:URI")));
-                // order: ArcGIS, WMS, WFS, OGC API Features; OGC API Features first if the catalog prefers it
                 if (ogcApiFeatures && (selectedPortal.preferOgcApiFeatures || !(esriUrl || wmsUrl || wfsUrl))) {
                     type = OGC_API_FEATURES_TYPE;
                     url = ogcApiFeatures.serviceUrl;

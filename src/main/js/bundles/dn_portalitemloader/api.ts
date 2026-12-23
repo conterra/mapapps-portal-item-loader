@@ -37,7 +37,6 @@ export interface PortalItem {
     modified?: Date | undefined,
     type?: string | undefined,
     url?: string | undefined,
-    /** URL of a single OGC API Features collection, set when a CSW record describes exactly one collection. */
     collectionUrl?: string | undefined,
     itemPageUrl?: string | undefined,
     portalUrl?: string | undefined,
@@ -49,12 +48,9 @@ export interface Portal {
     title: string,
     url: string,
     type: PortalType,
-    // only for type portal
     authMode: PortalAuthMode,
     filter: string,
-    // only for type csw
     itemPageUrl: string,
-    // only for type csw: use an OGC API Features link even if the record also links a WMS or WFS
     preferOgcApiFeatures?: boolean,
     visibleElements: VisibleElements,
 }

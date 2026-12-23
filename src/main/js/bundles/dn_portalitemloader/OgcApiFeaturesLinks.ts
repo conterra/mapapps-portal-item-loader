@@ -14,41 +14,30 @@
 /// limitations under the License.
 ///
 
-/*
- * Finds OGC API Features services in the links (dc:URI) of CSW records.
- *
- * Catalogs mark these links inconsistently, e.g.:
- * - protocol "OGC API-Features" on a landing page or on a single collection (GDI-DE)
- * - no protocol, but a description like "OGC API - Features (OAF) Landing Page" (MetaVer, Hamburg)
- * - no protocol and no label, only a URL ".../collections/{collectionId}" (MetaVer, Saarland)
- * A link therefore counts as OGC API Features link if it is labelled as such or if its path contains "collections".
- */
-
 export interface OgcApiFeaturesService {
-    /** ".../collections" of the service: sdi_loadservice offers all its collections. */
     serviceUrl: string,
-    /** ".../collections/{collectionId}", if the record describes exactly one collection of the service. */
     collectionUrl?: string
 }
 
 interface OgcApiFeaturesLink {
     labelled: boolean,
-    /** The link URL, reduced to the landing page of the service. */
     landingPage: URL,
     collectionId?: string
 }
 
+/**
+ * Finds the OGC API Features service in the links (dc:URI) of a CSW record: links labelled as
+ * OGC API Features or with "collections" in their path. collectionUrl is only set if all these
+ * links point to the same collection.
+ */
 export function findOgcApiFeaturesService(links: Element[]): OgcApiFeaturesService | undefined {
     const ogcApiLinks = links.map(parseLink).filter((link): link is OgcApiFeaturesLink => !!link);
     if (!ogcApiLinks.length) {
         return undefined;
     }
-    // A labelled link names the service more reliably than a link that only contains "collections".
     const mainLink = ogcApiLinks.find((link) => link.labelled) ?? ogcApiLinks[0];
     const service: OgcApiFeaturesService = { serviceUrl: withPath(mainLink.landingPage, ["collections"], true) };
 
-    // The record describes a single collection only if all its OGC API links point to the same collection.
-    // A link to the landing page or to ".../collections" means the record describes the whole service.
     const linkedTargets = new Set(ogcApiLinks.map((link) => withPath(link.landingPage, ["collections", link.collectionId ?? ""])));
     if (mainLink.collectionId && linkedTargets.size === 1) {
         service.collectionUrl = withPath(mainLink.landingPage, ["collections", mainLink.collectionId]);
@@ -78,10 +67,6 @@ function parseLink(link: Element): OgcApiFeaturesLink | undefined {
     };
 }
 
-/**
- * Checks protocol, name and description of a link for spellings like
- * "OGC API-Features", "OGC API - Features", "OGC:API-Features", "OAF" or "OAPIF".
- */
 function isLabelledAsOgcApiFeatures(link: Element): boolean {
     return ["protocol", "name", "description"].some((attribute) => {
         const label = (link.getAttribute(attribute) ?? "").toLowerCase();
@@ -90,10 +75,6 @@ function isLabelledAsOgcApiFeatures(link: Element): boolean {
     });
 }
 
-/**
- * Appends path segments to a landing page. Query parameters are dropped, except for the service URL,
- * where only "f" is dropped, so that parameters like API keys are kept.
- */
 function withPath(landingPage: URL, segments: string[], keepQuery = false): string {
     const url = new URL(landingPage.toString());
     const landingPageSegments = url.pathname.split("/").filter((segment) => segment !== "");

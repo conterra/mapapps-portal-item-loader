@@ -90,7 +90,7 @@ To make the functions of this bundle available to the user, the following tool c
 | rowsPerPageItems                       | Array           |                               | `[25, 50, 100]`    | The possible numbers of results per page.                                                                         |
 | pagination                             | Object          |                               | `{"rowsPerPage": 25}` | The default number of results per page.                                                                       |
 | visibleElements                        | VisibleElements |                               |                    | The elements shown in the UI, see [visibleElements](#visibleelements).                                           |
-| useMapAppsSdiWizardAdderForPortalItems | Boolean         | `true` &#124; `false`         | `false`            | Add ArcGIS portal items with the `sdi_loadservice` wizard instead of directly. CSW records are always added with the wizard. |
+| useMapAppsSdiWizardAdderForPortalItems | Boolean         | `true` &#124; `false`         | `false`            | Add ArcGIS portal items with the `sdi_loadservice` wizard instead of directly. CSW records are added with the wizard, except single OGC API Features collections. |
 | hideCswContentWithoutService           | Boolean         | `true` &#124; `false`         | `false`            | Hide CSW records without a recognized service instead of showing them as "No Service".                           |
 | showNonAddablePortalItems              | Boolean         | `true` &#124; `false`         | `true`             | Show items that cannot be added to the map (no service URL) with a disabled add button. With `false`, they are removed from the results. |
 | rootId                                 | String          |                               | `my_services`      | The id of the group layer that directly added layers are put into.                                               |
@@ -133,7 +133,7 @@ To make the functions of this bundle available to the user, the following tool c
 | Source              | How items are added                                                                                          |
 | ------------------- | ------------------------------------------------------------------------------------------------------------ |
 | ArcGIS portal items | Directly to the map. Set `useMapAppsSdiWizardAdderForPortalItems` to `true` to use the `sdi_loadservice` wizard instead. |
-| CSW records         | Always with the `sdi_loadservice` wizard.                                                                    |
+| CSW records         | With the `sdi_loadservice` wizard. A record that describes a single OGC API Features collection is added directly to the map. |
 
 Why the difference? A portal item contains everything needed to create a layer. A CSW record only links to a service. The `sdi_loadservice` wizard fills the gaps: it reads the service and lets the user choose the layers.
 
@@ -153,6 +153,7 @@ In records of a CSW catalog, the bundle recognizes these services by the links (
 | OGC API Features | protocol, name or description of the link, e.g. `OGC API-Features` or `OGC API - Features (OAF)`, or a link to the collections of an API (`.../collections`, `.../collections/{collectionId}`) |
 
 For an OGC API Features service, the wizard is opened with the collections of the API (`.../collections`), so that all its collections are added as one group layer.
+If all OGC API Features links of a record point to the same collection (`.../collections/{collectionId}`), only this collection is added, directly and without the wizard. The `advancedLayerAdding` button still opens the wizard with all collections of the service.
 
 OGC API Features services are usually registered as download services. A filter on view services (`srv:serviceType` = `view`) therefore hides most of them.
 To list the OGC API Features services of a catalog, a filter like this one can be used:
